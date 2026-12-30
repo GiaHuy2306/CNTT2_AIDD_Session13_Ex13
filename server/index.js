@@ -132,6 +132,9 @@ createServer(async (request, response) => {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
 
+    const trimmedOwner = owner.trim();
+    const trimmedTitle = title.trim();
+
     const clashStmt = db.prepare(
       "SELECT id FROM bookings WHERE room_id = ? AND date = ? AND status = 'booked' AND start_time < ? AND end_time > ?",
     );
@@ -140,7 +143,7 @@ createServer(async (request, response) => {
       const clash = clashStmt.get(roomId, date, endTime, startTime);
       if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
       db.prepare("INSERT INTO bookings (room_id, owner, title, date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?, ?, 'booked')").run(
-        roomId, owner, title, date, startTime, endTime,
+        roomId, trimmedOwner, trimmedTitle, date, startTime, endTime,
       );
       return send(response, 201, {ok: true});
     }
@@ -180,7 +183,7 @@ createServer(async (request, response) => {
     db.exec('BEGIN');
     try {
       for (const availableDate of availableDates) {
-        insertStmt.run(roomId, owner, title, availableDate, startTime, endTime, seriesId);
+        insertStmt.run(roomId, trimmedOwner, trimmedTitle, availableDate, startTime, endTime, seriesId);
       }
       db.exec('COMMIT');
     } catch (error) {
