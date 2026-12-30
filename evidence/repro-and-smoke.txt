@@ -1,0 +1,7 @@
+﻿REPRO #3 GET /api/rooms?date=2026-02-31 -> 200 bookedSlots: []
+REPRO #3 GET /api/rooms?date= -> 200 has bookedSlots: false
+SMOKE 1 GET /api/rooms -> 200 count: 3
+SMOKE 2 POST /api/bookings -> 201 { ok: true }
+SMOKE 3 GET /api/bookings?owner=Nam -> 200 found id: 4 status: booked
+SMOKE 4 PATCH cancel (1st) -> 200 { ok: true, id: 4, status: 'cancelled', cancelledIds: [ 4 ] }
+REPRO #4 PATCH cancel (2nd) -> 200 { ok: true, id: 4, status: 'cancelled', cancelledIds: [] }
