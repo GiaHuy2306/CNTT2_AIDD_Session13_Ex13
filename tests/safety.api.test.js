@@ -56,4 +56,19 @@ describe('Booking API safety', () => {
     });
     assert.equal(moved.status, 409);
   });
+
+  it('trims owner and title before saving a booking', async () => {
+    const res = await post(JSON.stringify({
+      ...valid,
+      owner: ' Nam ',
+      title: '  Họp nhóm  ',
+      date: '2030-05-09',
+    }));
+    assert.equal(res.status, 201);
+    const list = (await server.api('/api/bookings?owner=Nam')).body;
+    const saved = list.find((booking) => booking.date === '2030-05-09');
+    assert.ok(saved, 'Expected trimmed owner "Nam" to be found by ?owner=Nam');
+    assert.equal(saved.owner, 'Nam');
+    assert.equal(saved.title, 'Họp nhóm');
+  });
 });
